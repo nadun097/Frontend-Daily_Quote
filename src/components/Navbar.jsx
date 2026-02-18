@@ -1,53 +1,43 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { useAuthContext } from "@asgardeo/auth-react";
+import "./Navbar.css";
 
-const Navbar = () => {
-  const { state, signIn, signOut } = useAuthContext();
+function Navbar() {
+  const { state, signOut, getDecodedIDToken } = useAuthContext();
+  const [username, setUsername] = useState("");
 
-  const handleLogin = () => {
-    signIn();
-  };
-
-  const handleLogout = () => {
-    signOut();
-  };
+  useEffect(() => {
+    if (state.isAuthenticated) {
+      getDecodedIDToken()
+        .then((token) => {
+          setUsername(
+            token.given_name ||
+              token.name ||
+              token.preferred_username ||
+              token.email ||
+              "User"
+          );
+        })
+        .catch(() => setUsername("User"));
+    }
+  }, [state.isAuthenticated, getDecodedIDToken]);
 
   return (
-    <nav className="navbar">
-      <div className="nav-container">
-        <Link to="/" className="nav-logo">
-          Daily Quote App
-        </Link>
-        <div className="nav-menu">
-          <Link to="/" className="nav-link">
-            Home
-          </Link>
-          {state.isAuthenticated && (
-            <Link to="/admin" className="nav-link">
-              Admin
-            </Link>
-          )}
-          <div className="nav-auth">
-            {state.isAuthenticated ? (
-              <>
-                <span className="user-name">
-                  {state.username || state.email || "User"}
-                </span>
-                <button onClick={handleLogout} className="btn btn-secondary">
-                  Logout
-                </button>
-              </>
-            ) : (
-              <button onClick={handleLogin} className="btn btn-primary">
-                Login / Register
-              </button>
-            )}
-          </div>
+    <header className="navbar">
+      <div className="container navbar__inner">
+        <span className="navbar__brand">Daily Quotes</span>
+        <div className="navbar__right">
+          <span className="navbar__user">{username}</span>
+          <button
+            className="btn btn-outline btn--sm"
+            onClick={() => signOut()}
+          >
+            Logout
+          </button>
         </div>
       </div>
-    </nav>
+    </header>
   );
-};
+}
 
 export default Navbar;

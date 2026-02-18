@@ -1,60 +1,43 @@
 import axios from "axios";
 
-const API_BASE_URL = "http://localhost:8080/api/quotes";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api";
 
-// Get random quote (public)
-export const getRandomQuote = async () => {
-  try {
-    const response = await axios.get(`${API_BASE_URL}/random`);
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching random quote:", error);
-    throw error;
-  }
-};
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
 
-// Get all quotes (protected)
-export const getAllQuotes = async (token) => {
-  try {
-    const response = await axios.get(API_BASE_URL, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching quotes:", error);
-    throw error;
+/**
+ * Set the Bearer token on all outgoing requests.
+ * Called once after the user authenticates.
+ */
+export function setAuthToken(token) {
+  if (token) {
+    apiClient.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+  } else {
+    delete apiClient.defaults.headers.common["Authorization"];
   }
-};
+}
 
-// Create new quote (protected)
-export const createQuote = async (quoteData, token) => {
-  try {
-    const response = await axios.post(API_BASE_URL, quoteData, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error creating quote:", error);
-    throw error;
-  }
-};
+/**
+ * POST /quotes  — create a new quote.
+ */
+export async function createQuote(content) {
+  const response = await apiClient.post("/quotes", { content });
+  return response.data;
+}
 
-// Delete quote (protected)
-export const deleteQuote = async (id, token) => {
-  try {
-    const response = await axios.delete(`${API_BASE_URL}/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error deleting quote:", error);
-    throw error;
-  }
-};
+/**
+ * GET /quotes  — fetch all quotes (newest first).
+ */
+export async function getAllQuotes() {
+  const response = await apiClient.get("/quotes");
+  const data = response.data;
+  // Sort newest first in case backend does not guarantee order
+  return [...data].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+  );
+}
