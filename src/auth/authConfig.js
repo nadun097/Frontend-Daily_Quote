@@ -1,9 +1,10 @@
 export const authConfig = {
-  signInRedirectURL: process.env.REACT_APP_BASE_URL || "http://localhost:3000",
-  signOutRedirectURL: process.env.REACT_APP_BASE_URL || "http://localhost:3000",
-  clientID: process.env.REACT_APP_CLIENT_ID,
-  baseUrl: process.env.REACT_APP_ASGARDEO_URL,
+  signInRedirectURL:
+    import.meta.env.VITE_SIGN_IN_REDIRECT_URL || window.location.origin,
+  signOutRedirectURL:
+    import.meta.env.VITE_SIGN_OUT_REDIRECT_URL || window.location.origin,
+  clientID: import.meta.env.VITE_CLIENT_ID,
+  baseUrl:
+    import.meta.env.VITE_BASE_URL || "https://api.asgardeo.io/t/animiproj",
   scope: ["openid", "profile", "email"],
-  resourceServerURLs: ["http://localhost:8080"],
-  enablePKCE: true,
 };

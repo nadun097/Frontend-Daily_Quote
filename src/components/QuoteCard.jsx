@@ -1,24 +1,27 @@
-import React from "react";
+import "./QuoteCard.css";
 
-const QuoteCard = ({ quote, showAuthor = true }) => {
-  if (!quote) {
-    return (
-      <div className="quote-card">
-        <p className="quote-text">No quote available</p>
-      </div>
-    );
-  }
+function formatDate(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function QuoteCard({ quote }) {
+  const { username, content, createdAt } = quote;
 
   return (
-    <div className="quote-card">
-      <div className="quote-content">
-        <p className="quote-text">"{quote.text || quote.quote}"</p>
-        {showAuthor && (
-          <p className="quote-author">— {quote.author || "Unknown"}</p>
-        )}
+    <div className="card quote-card">
+      <p className="quote-card__content">{content}</p>
+      <div className="quote-card__footer">
+        <span className="quote-card__author">{username}</span>
+        <span className="quote-card__date">{formatDate(createdAt)}</span>
       </div>
     </div>
   );
-};
+}
 
 export default QuoteCard;

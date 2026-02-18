@@ -1,58 +1,70 @@
-import React, { useState, useEffect } from "react";
-import QuoteCard from "../components/QuoteCard";
-import { getRandomQuote } from "../services/quoteService";
+import { useState, useEffect, useCallback } from "react";
+import { useAuthContext } from "@asgardeo/auth-react";
+import MainLayout from "../layouts/MainLayout.jsx";
+import CreateQuote from "../components/CreateQuote.jsx";
+import QuoteCard from "../components/QuoteCard.jsx";
+import { getAllQuotes, setAuthToken } from "../services/quoteService.js";
+import "./Home.css";
 
-const Home = () => {
-  const [quote, setQuote] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+function Home() {
+  const { getAccessToken } = useAuthContext();
+  const [quotes, setQuotes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState("");
 
-  const fetchRandomQuote = async () => {
+  // Attach access token to Axios and fetch quotes
+  const loadQuotes = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setFetchError("");
     try {
-      const data = await getRandomQuote();
-      setQuote(data);
-    } catch (err) {
-      setError("Failed to load quote. Make sure the backend server is running.");
-      console.error(err);
+      const token = await getAccessToken();
+      setAuthToken(token);
+      const data = await getAllQuotes();
+      setQuotes(data);
+    } catch {
+      setFetchError("Unable to load quotes. Please refresh the page.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [getAccessToken]);
 
   useEffect(() => {
-    fetchRandomQuote();
-  }, []);
+    loadQuotes();
+  }, [loadQuotes]);
 
   return (
-    <div className="page-container">
-      <div className="home-content">
-        <h1 className="page-title">Daily Quote</h1>
-        <p className="page-subtitle">
-          Get inspired with a random quote every day
-        </p>
+    <MainLayout>
+      <CreateQuote onQuoteCreated={loadQuotes} />
 
-        {loading && <p className="loading-text">Loading quote...</p>}
-        
-        {error && (
-          <div className="error-message">
-            <p>{error}</p>
+      <section className="feed">
+        <h2 className="feed__title">All Quotes</h2>
+
+        {loading && (
+          <div className="feed__spinner-wrap">
+            <div className="spinner" />
           </div>
         )}
 
-        {!loading && !error && quote && <QuoteCard quote={quote} />}
+        {!loading && fetchError && (
+          <div className="feed__error">{fetchError}</div>
+        )}
 
-        <button
-          onClick={fetchRandomQuote}
-          disabled={loading}
-          className="btn btn-primary"
-        >
-          {loading ? "Loading..." : "Get Another Quote"}
-        </button>
-      </div>
-    </div>
+        {!loading && !fetchError && quotes.length === 0 && (
+          <div className="feed__empty">
+            No quotes yet. Be the first to share one.
+          </div>
+        )}
+
+        {!loading && !fetchError && quotes.length > 0 && (
+          <div className="feed__list">
+            {quotes.map((q) => (
+              <QuoteCard key={q.id} quote={q} />
+            ))}
+          </div>
+        )}
+      </section>
+    </MainLayout>
   );
-};
+}
 
 export default Home;

@@ -1,23 +1,22 @@
-import React from "react";
-import { Navigate } from "react-router-dom";
 import { useAuthContext } from "@asgardeo/auth-react";
+import { Navigate } from "react-router-dom";
 
-const ProtectedRoute = ({ children }) => {
+function ProtectedRoute({ children }) {
   const { state } = useAuthContext();
 
   if (state.isLoading) {
     return (
-      <div className="loading-container">
-        <p>Loading...</p>
+      <div className="spinner-wrap">
+        <div className="spinner" />
       </div>
     );
   }
 
   if (!state.isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   return children;
-};
+}
 
 export default ProtectedRoute;
