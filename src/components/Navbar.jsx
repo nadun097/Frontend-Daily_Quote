@@ -27,13 +27,24 @@ function Navbar() {
       <div className="container navbar__inner">
         <span className="navbar__brand">Daily Quotes</span>
         <div className="navbar__right">
-          <span className="navbar__user">{username}</span>
-          <button
-            className="btn btn-outline btn--sm"
-            onClick={() => signOut()}
-          >
-            Logout
-          </button>
+          {state.isAuthenticated ? (
+            <>
+              <span className="navbar__user">Hello, {username}!</span>
+              <button
+                className="btn btn-outline btn--sm"
+                onClick={() => signOut()}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <button
+              className="btn btn-primary btn--sm"
+              onClick={() => signIn()}
+            >
+              Login
+            </button>
+          )}
         </div>
       </div>
     </header>
