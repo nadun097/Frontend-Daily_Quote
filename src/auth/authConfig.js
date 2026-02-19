@@ -5,6 +5,6 @@ export const authConfig = {
     import.meta.env.VITE_SIGN_OUT_REDIRECT_URL || window.location.origin,
   clientID: import.meta.env.VITE_CLIENT_ID,
   baseUrl:
-    import.meta.env.VITE_BASE_URL || "https://api.asgardeo.io/t/animiproj",
+    import.meta.env.VITE_BASE_URL || "https://api.asgardeo.io/t/daliyorg",
   scope: ["openid", "profile", "email"],
 };
